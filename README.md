@@ -1,176 +1,219 @@
-# Design patterns in C#
+[راهنمای فارسی](README.fa.md)
 
-[راهنمای فارسی](README.fa.md) · [Tests](Tests.cs)
+# Software design patterns
 
-23 GoF patterns, each in a standalone program. Follow a payment through **State**, route its notification with **Strategy**, then compare **Decorator** and **Proxy**. Each example runs entirely in memory.
+A design pattern describes a reusable approach to a recurring design problem. These 23 classic patterns address three kinds of decisions about objects — how to create them, connect them and coordinate their behavior.
 
-Each sample is a standalone .NET 10 file-based app. Run these commands in the repository root with the .NET 10 SDK. Only the test suite requires NuGet packages.
+## Creational patterns
 
-```sh
-dotnet run -p:PublishAot=false --file FactoryMethod.cs
-dotnet test Examples.Tests.csproj
-```
+Who creates an object, and which choices belong together?
 
-### Which pattern fits?
+[Factory Method](#topic-factorymethod) · [Abstract Factory](#topic-abstractfactory) · [Builder](#topic-builder) · [Prototype](#topic-prototype) · [Singleton](#topic-singleton)
 
-| Decision | Compare |
-| --- | --- |
-| Who creates the object? | Factory Method lets a subclass choose one product. Abstract Factory keeps a family of products consistent. |
-| Who chooses behavior? | Strategy is selected by the caller. State changes as the payment progresses. |
-| Why wrap a service? | Adapter translates a contract. Decorator adds behavior. Proxy controls access. |
-| Who coordinates work? | Observer broadcasts a change to subscribers. Mediator explicitly directs the next step. |
-| What changes often? | Composite handles nested data. Visitor adds operations over a stable set of types. |
+<a name="topic-factorymethod"></a>
 
-## Creational
+### Factory Method
 
-[Factory Method](#factorymethod) · [Abstract Factory](#abstractfactory) · [Builder](#builder) · [Prototype](#prototype) · [Singleton](#singleton)
+Factory Method lets a general process defer the choice of which concrete product to create to its specialized subtypes.
 
-### FactoryMethod
+**Where does it help?** A reporting workflow can keep preparation and delivery consistent while each report type chooses a suitable document writer. It fits when the main variation is the creation of a single product.
 
-**Factory Method** — An exporter owns the batch loop. Each subclass chooses its row formatter through CreateFormatter. Add a tab-separated format without duplicating the loop. For one format, a function is simpler.
+<a name="topic-abstractfactory"></a>
 
-[FactoryMethod.cs](FactoryMethod.cs) · `dotnet run -p:PublishAot=false --file FactoryMethod.cs` → `id=42`
+### Abstract Factory
 
-### AbstractFactory
+An Abstract Factory creates a family of related products designed to work together. Choosing the factory selects the family as a whole.
 
-**Abstract Factory** — A notice must use a matching subject and body. One factory supplies both language-specific products. Add another language and check both parts. A resource file is usually enough if only strings vary.
+**Where does it help?** A multi-cloud service may need a matching storage client, queue and identity provider for each deployment. Selecting them as a family reduces accidental combinations across environments.
 
-[AbstractFactory.cs](AbstractFactory.cs) · `dotnet run -p:PublishAot=false --file AbstractFactory.cs` → `Paid | Receipt 12`
+<a name="topic-builder"></a>
 
 ### Builder
 
-A CRM export needs a tenant and an optional page size. Validate each step and return an immutable request. Change the builder after the first build and verify that earlier requests are stable.
+Builder assembles a complex object in deliberate steps. Separating construction from the final representation allows several valid combinations.
 
-[Builder.cs](Builder.cs) · `dotnet run -p:PublishAot=false --file Builder.cs` → `acme / 50`
+**Where does it help?** A custom report may require selecting columns, dates, filters and sort order. The pattern helps when options are numerous or when one choice depends on an earlier one.
+
+<a name="topic-prototype"></a>
 
 ### Prototype
 
-Create campaigns from a template. Copy the mutable list to prevent edits from leaking into the original. If tags become mutable objects, copying the list alone will no longer suffice.
+Prototype creates a new object by copying an existing one and adapting the differences. Its central decision is which data must be independent and which data can be shared.
 
-[Prototype.cs](Prototype.cs) · `dotnet run -p:PublishAot=false --file Prototype.cs` → `Template: 1, copy: 2`
+**Where does it help?** Marketing teams often start a campaign from an earlier campaign and change its audience and schedule. Sharing a mutable audience list could accidentally change both campaigns.
+
+<a name="topic-singleton"></a>
 
 ### Singleton
 
-Share one immutable catalog of status labels in the process. Static initialization creates the instance. Avoid per-user state here. A service registered with a container often makes lifetime and testing clearer.
+Singleton provides one instance of a type within a defined scope, typically one application process, and a common access point.
 
-[Singleton.cs](Singleton.cs) · `dotnet run -p:PublishAot=false --file Singleton.cs` → `Settled`
+**Where does it help?** An expensive, read-only catalog of reference rules can serve many requests. A service running across multiple servers can still have one instance per process, so this pattern alone cannot guarantee a single job execution across the cluster.
 
-## Structural
+## Structural patterns
 
-[Adapter](#adapter) · [Bridge](#bridge) · [Composite](#composite) · [Decorator](#decorator) · [Facade](#facade) · [Flyweight](#flyweight) · [Proxy](#proxy)
+How can components fit together as a larger whole?
+
+[Adapter](#topic-adapter) · [Bridge](#topic-bridge) · [Composite](#topic-composite) · [Decorator](#topic-decorator) · [Facade](#topic-facade) · [Flyweight](#topic-flyweight) · [Proxy](#topic-proxy)
+
+<a name="topic-adapter"></a>
 
 ### Adapter
 
-The old gateway expects cents. The new client passes decimal amounts. Convert exactly at the boundary and reject fractions of a cent. Try an amount beyond the integer range.
+Adapter connects components with incompatible contracts by translating inputs, results or interaction conventions into the form the consumer expects.
 
-[Adapter.cs](Adapter.cs) · `dotnet run -p:PublishAot=false --file Adapter.cs` → `Sent: 1234 cents`
+**Where does it help?** A payment provider may accept rials while a store prices goods in tomans. Currency units, precision and the meaning of payment statuses all need explicit treatment at that boundary.
+
+<a name="topic-bridge"></a>
 
 ### Bridge
 
-Urgency and delivery channel change independently. A notice owns the message format and delegates delivery to a channel. Try all four combinations before adding a third channel.
+Bridge separates an abstraction from the mechanism that implements it so the two dimensions can evolve independently.
 
-[Bridge.cs](Bridge.cs) · `dotnet run -p:PublishAot=false --file Bridge.cs` → `SMS / Urgent: overdue`
+**Where does it help?** In a notification service, urgency and delivery channel can vary independently. Adding mobile push alongside email and SMS should leave the definitions of ordinary and urgent notices intact.
+
+<a name="topic-composite"></a>
 
 ### Composite
 
-A bill can contain individual fees or nested bundles. Both expose Total. A recursive traversal works for trees. If a fee appears twice, it is charged twice.
+Composite represents part–whole relationships as a tree. An operation that makes sense at both levels can treat an individual item and a group uniformly.
 
-[Composite.cs](Composite.cs) · `dotnet run -p:PublishAot=false --file Composite.cs` → `Total: 17`
+**Where does it help?** Examples include the size of a file or folder, the price of an item or nested bundle, and the budget of an organizational unit. The group’s result depends on its members.
+
+<a name="topic-decorator"></a>
 
 ### Decorator
 
-Wrap a quote with a flat fee and a discount. Both wrappers preserve the quote interface. Reverse the order and compare 95 with 100. The order encodes a pricing decision.
+Decorator adds behavior by wrapping an object while preserving its external contract. Several wrappers can be combined independently.
 
-[Decorator.cs](Decorator.cs) · `dotnet run -p:PublishAot=false --file Decorator.cs` → `Price: 95`
+**Where does it help?** Discounts and service fees can be layered onto a base price. Order matters because applying a discount before adding a fee can produce a different total from discounting the entire bill.
+
+<a name="topic-facade"></a>
 
 ### Facade
 
-The UI needs one summary assembled from customer and order data. The facade coordinates reads and handles missing customers. Keep the individual components usable outside this workflow.
+Facade offers a simple entry point to a complex subsystem. A client can request a meaningful operation without coordinating the internal components itself.
 
-[Facade.cs](Facade.cs) · `dotnet run -p:PublishAot=false --file Facade.cs` → `Mina / 2 orders`
+**Where does it help?** A customer profile may combine contact details, the latest order and unresolved tickets. A facade can provide a single customer summary to the user interface.
+
+<a name="topic-flyweight"></a>
 
 ### Flyweight
 
-Thousands of messages can share a template while keeping recipient names outside it. Compare references for equal templates. Bound the catalog if the set of templates can grow indefinitely.
+Flyweight reduces memory use by separating reusable, stable data from the context unique to each of many objects.
 
-[Flyweight.cs](Flyweight.cs) · `dotnet run -p:PublishAot=false --file Flyweight.cs` → `Hello, Mina`
+**Where does it help?** Bulk notifications can share a template while each recipient retains a name and order number. When there is little repeated data, the cost of managing shared objects can outweigh the savings.
+
+<a name="topic-proxy"></a>
 
 ### Proxy
 
-A proxy gates the call before the report is loaded. Inspect the read count after a denied request. In a real API obtain permissions from a trusted authorization service.
+Proxy stands in for a service under the same contract and controls when and under what conditions the underlying service is accessed.
 
-[Proxy.cs](Proxy.cs) · `dotnet run -p:PublishAot=false --file Proxy.cs` → `Denied / reads: 0`
+**Where does it help?** Common uses include permission checks before reading confidential reports, loading large images on demand and accessing remote services. Decorator is a closer fit when the main goal is combining optional behaviors.
 
-## Behavioral
+## Behavioral patterns
 
-[Chain of Responsibility](#chainofresponsibility) · [Command](#command) · [Interpreter](#interpreter) · [Iterator](#iterator) · [Mediator](#mediator) · [Memento](#memento) · [Observer](#observer) · [State](#state) · [Strategy](#strategy) · [Template Method](#templatemethod) · [Visitor](#visitor)
+How do participants make decisions and share responsibility?
 
-### ChainOfResponsibility
+[Chain of Responsibility](#topic-chainofresponsibility) · [Command](#topic-command) · [Interpreter](#topic-interpreter) · [Iterator](#topic-iterator) · [Mediator](#topic-mediator) · [Memento](#topic-memento) · [Observer](#topic-observer) · [State](#topic-state) · [Strategy](#topic-strategy) · [Template Method](#topic-templatemethod) · [Visitor](#topic-visitor)
 
-**Chain of Responsibility** — Pass a ticket along a chain until a team accepts it. The first match wins, so put specialist handlers before the fallback. Remove the fallback to see the unassigned result.
+<a name="topic-chainofresponsibility"></a>
 
-[ChainOfResponsibility.cs](ChainOfResponsibility.cs) · `dotnet run -p:PublishAot=false --file ChainOfResponsibility.cs` → `Billing`
+### Chain of Responsibility
+
+A request travels through an ordered chain of handlers. Each handler can respond, stop processing or pass the request to the next handler.
+
+**Where does it help?** A support desk resolves common questions and escalates specialist issues. In expense approval, each manager’s spending authority determines whether the request can be approved or must move up the chain.
+
+<a name="topic-command"></a>
 
 ### Command
 
-Queue a ticket assignment for later execution. A command stores the request separately from its caller. Check the owner before and after draining the queue. This example has no durable delivery.
+Command represents a request for action as a distinct unit. The request can be issued at a different time or place from where it is executed.
 
-[Command.cs](Command.cs) · `dotnet run -p:PublishAot=false --file Command.cs` → `Owner: Sara`
+**Where does it help?** Scheduled invoice delivery, queued order processing and editor histories are common uses. Supporting undo also requires enough information to restore the previous state or reverse the action.
+
+<a name="topic-interpreter"></a>
 
 ### Interpreter
 
-Model a small CRM filter language as an expression tree. Each node evaluates against one customer. Add an Or node. Parsing text is outside the scope of this example.
+Interpreter defines how expressions in a small language acquire meaning and are evaluated. Simple expressions combine into more complex ones.
 
-[Interpreter.cs](Interpreter.cs) · `dotnet run -p:PublishAot=false --file Interpreter.cs` → `Matches: True`
+**Where does it help?** A customer segment such as “based in Mashhad and more than three purchases” combines two conditions with a logical operation. This works for small filter languages and discount rules. Larger grammars usually warrant dedicated parsing tools.
+
+<a name="topic-iterator"></a>
 
 ### Iterator
 
-Expose paged results as a single lazy sequence. The caller can stop after the first result. Use the counter to see how many pages were visited. Try an empty first page.
+Iterator provides sequential access to a collection while keeping its storage details and traversal position out of the consumer’s responsibilities.
 
-[Iterator.cs](Iterator.cs) · `dotnet run -p:PublishAot=false --file Iterator.cs` → `First: 1, pages: 1`
+**Where does it help?** Typical uses include scanning transaction histories, processing large files and reading paginated results. When data is fetched on demand, a search can stop at the first match and avoid later reads.
+
+<a name="topic-mediator"></a>
 
 ### Mediator
 
-Checkout coordinates a stock reservation and a receipt. Neither component needs to know the other. Exhaust stock and verify that the mediator suppresses the second receipt. Production failures need recovery.
+Mediator centralizes the rules for interactions among components so each participant needs less direct knowledge of the others.
 
-[Mediator.cs](Mediator.cs) · `dotnet run -p:PublishAot=false --file Mediator.cs` → `Receipts: 1`
+**Where does it help?** During checkout, a stock reservation affects when payment and receipt issuance can proceed. A mediator can make this sequence explicit. Moving unrelated decisions into it risks creating an oversized coordinator.
+
+<a name="topic-memento"></a>
 
 ### Memento
 
-Save a draft before editing and restore it without exposing the underlying state to the history stack. Try two undo operations. Snapshots consume memory, so long histories need a limit.
+Memento captures an object’s state for later restoration while keeping its internal details private from the component that stores the history.
 
-[Memento.cs](Memento.cs) · `dotnet run -p:PublishAot=false --file Memento.cs` → `Draft: Hello`
+**Where does it help?** It supports undo in editors, recovering earlier drafts and restoring settings. Restoring a draft cannot reverse external effects such as an email that has already been sent.
+
+<a name="topic-observer"></a>
 
 ### Observer
 
-Publish a local settlement event once to subscribers. Unsubscribe one handler before settlement and compare the counts. These callbacks run synchronously inside the process.
+Observer establishes a one-to-many relationship. When an event occurs, interested subscribers are notified and can react independently.
 
-[Observer.cs](Observer.cs) · `dotnet run -p:PublishAot=false --file Observer.cs` → `Notifications: 1`
+**Where does it help?** Receipt generation, sales reporting and customer notifications may all need to know that a payment was confirmed. Reliable delivery through failures requires additional mechanisms beyond the subscription relationship.
+
+<a name="topic-state"></a>
 
 ### State
 
-A payment can be refunded only after capture. Each state controls the next legal step. Attempt a second refund and check the final status. For a tiny fixed flow an enum and switch may be enough.
+State lets an object’s current state determine its behavior, the actions it accepts and the transitions available to it.
 
-[State.cs](State.cs) · `dotnet run -p:PublishAot=false --file State.cs` → `Refunded`
+**Where does it help?** Canceling an order before dispatch may release inventory. After delivery, the customer usually needs a return process. Loan applications and support tickets have similar stage-dependent rules.
+
+<a name="topic-strategy"></a>
 
 ### Strategy
 
-Choose how to route a reminder at runtime. The sender uses the same contract for either routing policy. Compare with State, where transitions are driven by the object itself.
+Strategy provides interchangeable approaches to one task. A policy or context selects the approach while the goal stays the same.
 
-[Strategy.cs](Strategy.cs) · `dotnet run -p:PublishAot=false --file Strategy.cs` → `SMS`
+**Where does it help?** Shipping prices may use a flat rate, distance or weight. Strategy expresses a choice among methods. State explains how behavior changes as a process moves between stages.
 
-### TemplateMethod
+<a name="topic-templatemethod"></a>
 
-**Template Method** — All imports trim and discard empty rows. Each subclass normalizes its own field. Move trimming to a subclass and see which shared behavior becomes inconsistent.
+### Template Method
 
-[TemplateMethod.cs](TemplateMethod.cs) · `dotnet run -p:PublishAot=false --file TemplateMethod.cs` → `CRM,VIP`
+Template Method fixes the sequence of a workflow and lets specialized variants supply the details of selected steps.
+
+**Where does it help?** A customer import always reads, validates and stores records in that order, while spreadsheets and text files require different reading steps. A fixed template is less suitable when the sequence itself changes often.
+
+<a name="topic-visitor"></a>
 
 ### Visitor
 
-Calculate net revenue across charges and refunds. Each entry dispatches to its specific visitor method. Add a second report without editing the entries. Adding an entry type requires updating every visitor.
+Visitor separates an operation from the types of data it processes. The operation can provide distinct behavior for each type.
 
-[Visitor.cs](Visitor.cs) · `dotnet run -p:PublishAot=false --file Visitor.cs` → `Net: 75`
+**Where does it help?** It suits stable transaction categories with frequent new reports, such as net revenue and tax summaries. Introducing a new transaction category is more expensive because every report must account for it.
+
+## Choosing between similar patterns
+
+**Factory Method or Abstract Factory?** One delegates the creation of a product to a specialized type. The other keeps a family of related products consistent.
+
+**Adapter, Decorator or Proxy?** Choose Adapter to translate a contract, Decorator to add behavior and Proxy to control access.
+
+**Observer or Mediator?** Observer announces an event to interested subscribers. Mediator coordinates participants and decides what happens next.
 
 ---
 
-[Object-oriented C#](https://github.com/H-Amini/csharp-oop) · [SOLID in C#](https://github.com/H-Amini/csharp-solid)
+[Object-oriented programming](https://github.com/H-Amini/csharp-oop) · [The five SOLID principles](https://github.com/H-Amini/csharp-solid)
