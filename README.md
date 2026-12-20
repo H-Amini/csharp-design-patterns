@@ -4,13 +4,12 @@
 
 A design pattern describes a reusable approach to a recurring design problem. These 23 classic patterns address three kinds of decisions about objects — how to create them, connect them and coordinate their behavior.
 
-## How to use this repository
+## How to use this repo
 
-- **Goal:** learn when a pattern fits, not just memorize its name.
-- **Structure:** each pattern has its own C# file (e.g. `FactoryMethod.cs`, `Adapter.cs`) plus tests in `Tests.cs`.
-- **Best way to study:** read a pattern summary below, open the matching `.cs` file, then run tests.
+- Each pattern has its own C# file (e.g. `FactoryMethod.cs`, `Adapter.cs`) plus tests in `Tests.cs`.
+- Read a pattern summary below, open the matching `.cs` file, then run the tests.
 
-### Run the examples
+### Run tests
 
 With the .NET 10 SDK installed:
 
@@ -18,7 +17,7 @@ With the .NET 10 SDK installed:
 dotnet test
 ```
 
-### Quick pattern selection guide
+### Pattern selection guide
 
 | If your problem is... | Start with |
 | --- | --- |
