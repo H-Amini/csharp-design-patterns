@@ -4,6 +4,33 @@
 
 A design pattern describes a reusable approach to a recurring design problem. These 23 classic patterns address three kinds of decisions about objects — how to create them, connect them and coordinate their behavior.
 
+## How to use this repository
+
+- **Goal:** learn when a pattern fits, not just memorize its name.
+- **Structure:** each pattern has its own C# file (e.g. `FactoryMethod.cs`, `Adapter.cs`) plus tests in `Tests.cs`.
+- **Best way to study:** read a pattern summary below, open the matching `.cs` file, then run tests.
+
+### Run the examples
+
+With the .NET 10 SDK installed:
+
+```sh
+dotnet test
+```
+
+### Quick pattern selection guide
+
+| If your problem is... | Start with |
+| --- | --- |
+| Choosing which object to create | Factory Method / Abstract Factory / Builder |
+| Making incompatible APIs work together | Adapter / Facade |
+| Adding behavior without changing the original class | Decorator / Proxy |
+| Handling many similar objects efficiently | Flyweight |
+| Modeling tree structures | Composite |
+| Encapsulating requests / undo / queues | Command / Memento |
+| Notifying multiple objects about changes | Observer |
+| Replacing large `if/switch` by behavior/state | Strategy / State |
+
 ## Creational patterns
 
 Who creates an object, and which choices belong together?
